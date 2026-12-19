@@ -1383,87 +1383,67 @@ function makeLane(name, urls, connectTimeout){
 }
 /* 实时线：EMQX 快；连不上时轮换到 mosquitto / hivemq */
 var Sync = makeLane('live', ['wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081/', 'wss://broker.hivemq.com:8884/mqtt'], 5000);
-/* 留存线 + 第二通道：ntfy.sh（HTTP POST 发布 / WebSocket 订阅，CORS 全开，服务端缓存 12 小时）
-   为什么不用 mosquitto 当留存线：它的公共节点今天握手要 8–10 秒且时常失败，不适合当唯一存档。 */
-function makeNtfyVault(topic){
-  var base = 'https://ntfy.sh/' + topic;
-  var ws = null, connected = false, ready = false, closedByUs = false;
-  var retryTimer = null, retry = 0;
-
-  function emitLine(line){
-    if (!line) return;
-    var ev; try { ev = JSON.parse(line); } catch (e) { return; }
-    if (!ev || ev.event !== 'message') return;
-    var m = ev.message;
-    if (typeof m === 'string'){ try { m = JSON.parse(m); } catch (e2) { return; } }
-    if (!m || typeof m !== 'object') return;
-    var w = sanitize({ i: m.i, t: m.t, n: m.n, s: m.s });
-    if (!w) return;
-    absorbRemote({ i: w.id, t: w.text, n: w.name, s: w.ts }, 'vault');
-  }
-  function poll(){
-    /* 打开页面先把服务端缓存的愿望全量拉一次（NDJSON / JSON 数组都兼容） */
+/* 留存线：Netlify Function + Netlify Blobs（源码见仓库 netlify/functions/wishes.mjs）
+   页面在 GitHub Pages，API 在 Netlify，跨域由函数自己带回 CORS 头。
+   GET 拉全量 → 去重并入本地；POST 用 text/plain 发送（简单请求，免预检）。
+   拉不到时静默降级：愿望仍留在本机 + EMQX 实时线，不打断许愿的人。 */
+var API_BASE = 'https://newyear-ies8.netlify.app/api/wishes';
+function makeApiVault(base){
+  var connected = false, ready = false, closedByUs = false;
+  var pollTimer = null;
+  function pull(){
+    if (closedByUs) return;
+    clearTimeout(pollTimer);
+    var delay = (typeof document !== 'undefined' && document.hidden) ? 45000 : 15000;
     try {
-      fetch(base + '/json?poll=1&since=all').then(function(r){ return r.text(); }).then(function(txt){
-        if (!txt) return;
-        var trimmed = txt.replace(/^\s+/, '');
-        if (!trimmed) return;
-        if (trimmed.charAt(0) === '['){
-          try { var arr = JSON.parse(trimmed); for (var i = 0; i < arr.length; i++) emitLine(JSON.stringify(arr[i])); } catch (e) {}
-          return;
+      fetch(base, { cache: 'no-store' }).then(function(r){
+        if (!r || !r.ok) throw new Error('http ' + (r && r.status));
+        return r.json();
+      }).then(function(j){
+        if (closedByUs) return;
+        var arr = (j && j.wishes) || [];
+        for (var i = 0; i < arr.length; i++){
+          var m = arr[i];
+          if (!m || typeof m !== 'object') continue;
+          var w = sanitize({ i: m.i, t: m.t, n: m.n, s: m.s });
+          if (!w) continue;
+          absorbRemote({ i: w.id, t: w.text, n: w.name, s: w.ts }, 'vault');
         }
-        txt.split('\n').forEach(emitLine);
-      }).catch(function(){});
-    } catch (e) {}
-  }
-  function scheduleRetry(){
-    clearTimeout(retryTimer);
-    retry = Math.min(6, retry + 1);
-    retryTimer = setTimeout(open, retry <= 1 ? 600 : 1200 * Math.pow(1.8, retry - 1));
-  }
-  function down(){
-    connected = false; ready = false; onStatus();
-    if (!closedByUs) scheduleRetry();
-  }
-  function open(){
-    closedByUs = false;
-    try { ws = new WebSocket('wss://ntfy.sh/' + topic + '/ws?since=all'); } catch (e) { ws = null; scheduleRetry(); return; }
-    ws.onmessage = function(ev){
-      var txt = typeof ev.data === 'string' ? ev.data : '';
-      if (!txt) return;
-      if (txt.indexOf('"event":"open"') >= 0){
-        if (!ready){
-          connected = true; ready = true; retry = 0; onStatus();
-          republishLocal();
-        }
-        return;
-      }
-      if (txt.indexOf('"event":"message"') >= 0) emitLine(txt);
-    };
-    ws.onclose = function(){ if (ws) ws = null; down(); };
-    ws.onerror = function(){ /* onclose 会跟着触发 */ };
+        var first = !ready;
+        connected = true; ready = true; onStatus();
+        if (first) republishLocal();
+        pollTimer = setTimeout(pull, delay);
+      }).catch(function(){
+        connected = false; onStatus();
+        pollTimer = setTimeout(pull, 8000);
+      });
+    } catch (e) { connected = false; pollTimer = setTimeout(pull, 8000); }
   }
   function publish(w){
     if (!w) return false;
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
     var body = JSON.stringify({ i: w.id, t: w.text, n: w.name, s: w.ts });
     try {
-      fetch(base, { method: 'POST', headers: { 'Cache': 'yes' }, body: body }).then(function(r){
+      fetch(base, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: body, keepalive: true }).then(function(r){
         if (r && r.ok && !connected){ connected = true; onStatus(); }
       }).catch(function(){});
       return true;
     } catch (e) { return false; }
   }
   return {
-    name: 'vault', start: function(){ poll(); open(); }, publish: publish, stop: function(){ closedByUs = true; clearTimeout(retryTimer); if (ws) { try { ws.close(); } catch (e) {} ws = null; } },
+    name: 'vault',
+    start: function(){ closedByUs = false; pull(); },
+    publish: publish,
+    stop: function(){ closedByUs = true; clearTimeout(pollTimer); },
     get connected(){ return connected; },
     get ready(){ return ready; },
     get status(){ return connected ? 'online' : 'connecting'; },
-    get broker(){ return 'ntfy.sh/' + topic; }
+    get broker(){ return base; }
   };
 }
-/* 每个房间一个 ntfy topic；名字带前缀方便区分，不对外宣传即可 */
-var Vault = makeNtfyVault('firstsecond2027_wish_' + ROOM);/* ---------- 愿望数据层 ---------- */
+var Vault = makeApiVault(API_BASE);
+
+/* ---------- 愿望数据层 ---------- */
 var STORE_KEY = 'fs2027:v1:' + ROOM;
 var MY_ID = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
@@ -1524,7 +1504,7 @@ function republishLocal(){
   for (i = 0; i < wishes.length; i++){
     w = wishes[i];
     if (w.mine){ try { Sync.publish(w); } catch (e) {} archiveToVault(w); }
-    /* ntfy 的缓存是 12 小时：让较早的愿望在每次有人打开页面时「续期」一次 */
+    /* 较早的愿望隔一段时间补写一次留存线，换设备的人也能看到 */
     else if (nowT - w.ts > 5 * 3600 * 1000){ archiveToVault(w); }
   }
 }
