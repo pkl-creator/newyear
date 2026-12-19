@@ -6,7 +6,7 @@
 
 ## 打开
 
-https://pkl-creator.github.io/newyear/
+**https://pkl-creator.github.io/newyear/**
 
 手机、电脑都能打开；声音默认关闭，需要的话点右上角「开启声音」。
 
@@ -16,13 +16,16 @@ https://pkl-creator.github.io/newyear/
 - **愿望灯**：写下 42 字以内的愿望，署个名（可不填），它会带着你的名字先飘在夜空里。
 - **一起等零点**：同一时刻所有在线的人看到的愿望会同步出现；零点一到，灯一盏盏飞升，天空放起烟花。
 - **零点后**：页面变成「新年快乐」的庆祝画面，愿望灯仍然留在夜空里。
+- **不丢愿望**：愿望存在云端（Netlify Blobs），换一台设备、清掉缓存再打开，灯还在。
+- **手机适配**：竖屏、横屏、小屏都有对应排版；触屏可写愿望；低端机自动降低渲染负担。
 
 ## 技术
 
-整个页面就是一个 `index.html`（约 87KB），没有构建、没有依赖、没有框架。
+- 前端整个页面就是一个 `index.html`（约 86KB），没有构建、没有依赖、没有框架。
 - 画面：原生 Canvas 2D 手绘星空、流星、烟花与灯笼。
-- 同步：公共 MQTT（EMQX 公共 broker，WebSocket），按房间 `?room=xxx` 隔离，默认 `main`。
-- 房间：想自己用一组人，把链接换成 `?room=你的房间名` 即可。
+- 实时同步：公共 MQTT（主用 EMQX 公共 broker 的 WebSocket，备用 broker 自动切换）。
+- 愿望存档：Netlify Function `https://newyear-ies8.netlify.app/api/wishes`（GET 列表 / POST 写入），数据存 Netlify Blobs；函数同时提供 CORS，页面在 GitHub Pages 也能直接调用。
+- 房间：`?room=你的房间名` 切换实时频道，默认 `main`；愿望存档全站共用一份。
 
 ## 本地预览
 
@@ -32,7 +35,12 @@ python -m http.server 8766 --bind 127.0.0.1
 # 打开 http://127.0.0.1:8766/index.html
 ```
 
-## 文件
+## 部署 / 文件
 
-- `index.html` —— 全部内容
-- `README.md` —— 本文件
+- GitHub 仓库：`pkl-creator/newyear`，main 分支根目录即 GitHub Pages 站点。
+- `index.html` —— 全部前端内容。
+- `netlify.toml` —— Netlify 构建配置：函数目录指向 `netlify/functions/netlify/functions`；并用 404 规则屏蔽 `/netlify/*`、`/wishes.mjs`、`/package.json`、`/README.md` 等源码与清单文件，避免静态发布泄漏。
+- `netlify/functions/netlify/functions/wishes.mjs` —— 愿望 API 函数源码（仓库内路径因 GitHub 网页重命名多嵌了一层；函数只做 GET/POST/OPTIONS）。
+- `package.json` —— 函数依赖 `@netlify/blobs`。
+- 管理删除接口（可选）：`DELETE /api/wishes?id=…` 或 `?all=1`，需请求头 `x-admin-key` 与 Netlify 环境变量 `ADMIN_KEY` 一致；未配置环境变量时该接口关闭。口令不写进代码。
+- 注意：仓库是公开的，请勿把任何密钥写进文件。
