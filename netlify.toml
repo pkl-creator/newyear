@@ -1,6 +1,32 @@
 [build]
+  # 前端页面正式地址在 GitHub Pages；这里只承担 /api/wishes 函数。
   publish = "."
 
 [functions]
   # GitHub 网页重命名时多嵌了一层目录，这里指向实际位置
   directory = "netlify/functions/netlify/functions"
+
+# 仓库源码不随静态站点公开（函数文件、清单等一律 404；/api/wishes 函数不受影响）
+[[redirects]]
+  from = "/wishes.mjs"
+  to = "/__blocked__"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/netlify/*"
+  to = "/__blocked__"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/package.json"
+  to = "/__blocked__"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/README.md"
+  to = "/__blocked__"
+  status = 404
+  force = true
