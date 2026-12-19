@@ -1,0 +1,8 @@
+{
+  "name": "first-second-2027",
+  "private": true,
+  "description": "第一秒 · 2027 跨年愿望网站（Netlify Functions + Blobs 留存线）",
+  "dependencies": {
+    "@netlify/blobs": "latest"
+  }
+}
