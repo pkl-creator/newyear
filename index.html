@@ -1410,11 +1410,11 @@ function makeApiVault(base){
           absorbRemote({ i: w.id, t: w.text, n: w.name, s: w.ts }, 'vault');
         }
         var first = !ready;
-        connected = true; ready = true; onStatus();
+        connected = true; ready = true; updateStats();
         if (first) republishLocal();
         pollTimer = setTimeout(pull, delay);
       }).catch(function(){
-        connected = false; onStatus();
+        connected = false; updateStats();
         pollTimer = setTimeout(pull, 8000);
       });
     } catch (e) { connected = false; pollTimer = setTimeout(pull, 8000); }
@@ -1425,7 +1425,7 @@ function makeApiVault(base){
     var body = JSON.stringify({ i: w.id, t: w.text, n: w.name, s: w.ts });
     try {
       fetch(base, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: body, keepalive: true }).then(function(r){
-        if (r && r.ok && !connected){ connected = true; onStatus(); }
+        if (r && r.ok && !connected){ connected = true; updateStats(); }
       }).catch(function(){});
       return true;
     } catch (e) { return false; }
