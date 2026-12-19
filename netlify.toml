@@ -2,4 +2,5 @@
   publish = "."
 
 [functions]
-  directory = "netlify/functions"
+  # GitHub 网页重命名时多嵌了一层目录，这里指向实际位置
+  directory = "netlify/functions/netlify/functions"
