@@ -10,6 +10,13 @@
 <meta property="og:title" content="2027 · 第一秒 — 把愿望挂上夜空">
 <meta property="og:description" content="把 2026 没说完的话，交给今晚的星空。来挂一盏愿望灯，零点一起看烟火。">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://pkl-creator.github.io/newyear/">
+<meta property="og:image" content="https://pkl-creator.github.io/newyear/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:site_name" content="第一秒 THE FIRST SECOND">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffd89b' d='M12 0c.6 7 4.4 10.8 12 12-7.6 1.2-11.4 5-12 12-.6-7-4.4-10.8-12-12C7.6 10.8 11.4 7 12 0z'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -34,8 +41,9 @@ button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-se
 ::selection{background:rgba(255,214,150,.3);color:#fff}
 
 /* ---------- canvases & layers ---------- */
-#sky,#fx{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#sky,#dust,#fx{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 #sky{z-index:0}
+#dust{z-index:1}
 #fx{z-index:1}
 #flash{position:fixed;inset:0;z-index:9;pointer-events:none;opacity:0;
   background:radial-gradient(ellipse at 50% 42%, rgba(255,246,228,.96), rgba(255,214,168,.6) 36%, rgba(255,186,126,0) 74%)}
@@ -45,6 +53,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-se
 /* ---------- top bar ---------- */
 .topbar{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:12px;
   padding:calc(22px + env(safe-area-inset-top)) max(clamp(18px,3.2vw,42px), env(safe-area-inset-right)) 12px max(clamp(18px,3.2vw,42px), env(safe-area-inset-left));pointer-events:none}
+.top-actions{display:flex;align-items:center;gap:8px;flex:none}
 .brand{display:flex;align-items:center;gap:11px;pointer-events:auto;user-select:none}
 .brand .star{width:13px;height:13px;flex:none;color:#ffdca4;filter:drop-shadow(0 0 8px rgba(255,190,110,.7))}
 .brand .cn{font-family:var(--serif-cn);font-weight:600;font-size:15px;letter-spacing:.34em;color:#f8e4c2;white-space:nowrap}
@@ -117,9 +126,13 @@ button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-se
 .wish-btn:active{transform:translateY(0) scale(.975)}
 .wish-btn:focus-visible{outline:2px solid #ffe9c4;outline-offset:4px}
 .cta-row.dim,.count.dim,.count-cap.dim,.note.dim{opacity:0;pointer-events:none}
-.stats{display:inline-flex;align-items:center;gap:9px;min-height:18px;font-family:var(--serif-cn);font-size:12px;letter-spacing:.2em;color:rgba(255,226,190,.58);transition:color .4s}
+.stats{appearance:none;-webkit-appearance:none;border:0;background:none;cursor:pointer;display:inline-flex;align-items:center;gap:9px;min-height:18px;padding:6px 10px;margin:-6px -10px;font-family:var(--serif-cn);font-size:12px;letter-spacing:.2em;color:rgba(255,226,190,.58);transition:color .4s;-webkit-tap-highlight-color:transparent}
+.stats:hover{color:rgba(255,238,210,.86)}
+.stats:focus-visible{outline:2px solid #ffe9c4;outline-offset:3px;border-radius:10px}
 .stats .dot{width:5px;height:5px;border-radius:50%;background:#ffcf8f;box-shadow:0 0 10px #ffb35c;flex:none;animation:dotPulse 2.6s ease-in-out infinite}
 .stats.off .dot{background:rgba(180,180,200,.55);box-shadow:none;animation:none}
+.stats .go{font-family:var(--serif-en);font-size:14px;line-height:1;letter-spacing:0;color:rgba(255,222,180,.5);transform:translateY(-1px);transition:transform .3s var(--ease),color .3s}
+.stats:hover .go{color:#ffe9c4;transform:translate(2px,-1px)}
 @keyframes dotPulse{0%,100%{opacity:.45;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
 @keyframes riseIn{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:none}}
 
@@ -160,7 +173,8 @@ button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-se
 .lant-txt{margin-top:9px;display:flex;flex-direction:column;align-items:center;gap:2px;max-width:190px;text-align:center}
 .lant-wish{font-family:var(--serif-cn);font-weight:500;font-size:13.5px;letter-spacing:.09em;line-height:1.55;color:rgba(255,240,220,.92);
   text-shadow:0 1px 10px rgba(4,6,18,.95),0 0 22px rgba(255,170,90,.3);word-break:break-word;text-wrap:balance}
-.lant-name{font-family:var(--serif-cn);font-size:11px;letter-spacing:.14em;color:rgba(255,214,160,.64);text-shadow:0 1px 8px rgba(4,6,18,.9)}
+.lant-name{font-family:var(--serif-cn);font-size:11px;letter-spacing:.14em;color:rgba(255,214,160,.64);text-shadow:0 1px 8px rgba(4,6,18,.9);
+  display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lantern.is-new .lant-move{animation:lantIn 2s cubic-bezier(.16,.8,.24,1) both}
 @keyframes lantIn{0%{opacity:0;transform:translate3d(-50%,48vh,0) scale(.45)}55%{opacity:1}100%{opacity:1;transform:translate3d(-50%,0,0) scale(1)}}
 .lantern.old .lant-move{animation:lantRelease var(--rdur,4.8s) cubic-bezier(.42,0,.72,1) var(--rdelay,0s) both}
@@ -205,6 +219,18 @@ button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-se
 .submit:disabled{filter:grayscale(.4) brightness(.8);cursor:default}
 .submit:focus-visible{outline:2px solid #ffe9c4;outline-offset:4px}
 .m-err{min-height:18px;margin:10px 0 0;text-align:center;font-family:var(--serif-cn);font-size:12.5px;letter-spacing:.12em;color:#ffb9a6}
+
+/* ---------- wish wall ---------- */
+.wall-list{display:flex;flex-direction:column;margin-top:2px}
+.wall-empty{padding:26px 6px 18px;text-align:center;white-space:pre-line;font-family:var(--serif-cn);font-size:13.5px;line-height:1.95;letter-spacing:.1em;color:rgba(255,236,214,.56)}
+.wall-item{display:flex;gap:14px;align-items:flex-start;padding:15px 2px;border-top:1px solid rgba(255,222,170,.11)}
+.wall-item:first-child{border-top:none}
+.wall-idx{flex:none;min-width:24px;padding-top:4px;font-family:var(--serif-en);font-size:11px;letter-spacing:.1em;color:rgba(240,201,135,.55);font-variant-numeric:tabular-nums}
+.wall-body{min-width:0;flex:1}
+.wall-text{margin:0;font-family:var(--serif-cn);font-weight:500;font-size:15.5px;line-height:1.8;letter-spacing:.06em;color:rgba(255,242,226,.94);word-break:break-word}
+.wall-meta{margin-top:5px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;font-family:var(--serif-cn);font-size:11.5px;letter-spacing:.14em;color:rgba(255,214,160,.62)}
+.wall-mine{color:rgba(255,205,140,.92)}
+.wall-time{margin-left:auto;font-family:var(--serif-en);font-size:10.5px;letter-spacing:.1em;color:rgba(255,226,190,.38);font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(min-width:640px){
   .modal{align-items:center}
   .sheet{border-radius:26px;border-bottom:1px solid rgba(255,222,170,.22);padding:36px 34px 32px;transform:translateY(22px) scale(.97)}
@@ -224,8 +250,8 @@ button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-se
   .brand .en{display:none}
   .foot .mid{display:none}
   .lant-body{width:22px;height:29px}
-  .lant-wish{font-size:12px;max-width:112px}
-  .lant-txt{max-width:118px}
+  .lant-wish{font-size:12px;max-width:106px}
+  .lant-txt{max-width:108px}
   .lant-name{font-size:10.5px}
   .unit{min-width:52px}
   /* 输入框 16px：iOS 聚焦时不会自动放大页面 */
@@ -242,8 +268,27 @@ button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-se
   /* 手机端关掉 2027 字的无限光泽动画：静态金色渐变已足够，省电也省 GPU */
   .year{animation:riseIn 1.3s .32s var(--ease) both}
   .eyebrow{font-size:11.5px;letter-spacing:.4em;padding-left:.4em}
-  .stats{font-size:11.5px;letter-spacing:.16em;padding:0 10px;text-align:center}
+  .stats{font-size:11.5px;letter-spacing:.16em}
+  .wall-item{padding:13px 2px;gap:10px}
+  .wall-text{font-size:14.5px}
   .foot{padding-top:14px}
+}
+@media(max-width:360px){
+  .share .sound-txt{display:none}
+  .share{padding-left:12px;padding-right:12px}
+}
+/* 较矮的手机视口（浏览器地址栏 / 工具栏占位后常见 620–740px）：纵向收紧，给上下两带的愿望灯留出空间 */
+@media(max-width:640px) and (max-height:740px){
+  .stage{padding-top:70px;padding-bottom:50px}
+  .eyebrow{font-size:11px}
+  .year{font-size:clamp(76px,13vh,96px);margin:6px 0 10px}
+  .count-cap{margin-bottom:8px}
+  .unit .num{font-size:28px}
+  .unit .lbl{margin-top:5px}
+  .note{margin-top:10px;line-height:1.65;font-size:13.5px}
+  .cta-row{margin-top:12px;gap:9px}
+  .wish-btn{min-height:46px;padding-top:11px;padding-bottom:11px}
+  .stats{min-height:16px}
 }
 @media(max-height:640px) and (min-width:641px){
   .year{font-size:clamp(90px,21vh,190px);margin-top:6px;margin-bottom:8px}
@@ -281,7 +326,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-se
   .note{margin-top:8px;font-size:13px;line-height:1.55;letter-spacing:.1em}
   .cta-row{margin-top:10px;gap:8px}
   .wish-btn{padding:10px 22px 10px 18px;font-size:14.5px;min-height:44px}
-  .stats{font-size:11px;letter-spacing:.14em;padding:0 10px;text-align:center}
+  .stats{font-size:11px;letter-spacing:.14em}
   .foot{padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom));font-size:10px}
   .foot .mid{display:none}
   .lant-wish{font-size:11.5px;max-width:104px}
@@ -299,6 +344,8 @@ button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-se
   #wName{height:40px;margin-top:8px}
   .submit{height:44px;margin-top:10px;font-size:15px}
   .m-err{min-height:15px;margin-top:6px;font-size:12px}
+  .wall-text{font-size:13.5px}
+  .wall-item{padding:10px 2px}
 }
 @media(prefers-reduced-motion:reduce){
   .lant-move{animation:none !important;transform:translateX(-50%)}
@@ -311,6 +358,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-se
 <body>
 
 <canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="dust" aria-hidden="true"></canvas>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="sky-lanterns" id="lanterns" aria-hidden="true"></div>
 <div id="flash" aria-hidden="true"></div>
@@ -320,11 +368,17 @@ button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-se
     <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0c.6 7 4.4 10.8 12 12-7.6 1.2-11.4 5-12 12-.6-7-4.4-10.8-12-12C7.6 10.8 11.4 7 12 0z"/></svg>
     <span class="cn">第一秒</span><span class="en">THE FIRST SECOND</span>
   </div>
+  <div class="top-actions">
+  <button class="sound share" id="shareBtn" type="button" aria-label="分享给朋友">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8.2 6.8L12 3l3.8 3.8"/><path d="M5.5 11.2H5a1.6 1.6 0 00-1.6 1.6v6.1A1.6 1.6 0 005 20.5h14a1.6 1.6 0 001.6-1.6v-6.1A1.6 1.6 0 0019 11.2h-.5"/></svg>
+    <span class="sound-txt">分享</span>
+  </button>
   <button class="sound" id="soundBtn" type="button" aria-pressed="false" aria-label="开启声音">
     <svg class="ic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.4l4.3 3.6V5.9L7.4 9.5H4z"/><path d="M15.2 9.2l4.6 5.6M19.8 9.2l-4.6 5.6"/></svg>
     <svg class="ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.4l4.3 3.6V5.9L7.4 9.5H4z"/><path d="M15 9.2a4.2 4.2 0 010 5.6M17.6 6.6a7.8 7.8 0 010 10.8"/></svg>
     <span class="sound-txt" id="soundTxt">开启声音</span>
   </button>
+  </div>
 </header>
 
 <main class="stage" id="stage">
@@ -344,7 +398,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-se
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c2.6 2.2 4 4.6 4 7.2 0 1.6-.7 3-1.6 4.1H9.6C8.7 13.2 8 11.8 8 10.2 8 7.6 9.4 5.2 12 3z"/><path d="M9.6 14.3L8.6 20h6.8l-1-5.7"/><path d="M12 16.6v1.8"/></svg>
       <span id="wishBtnTxt">挂一盏愿望灯</span>
     </button>
-    <div class="stats" id="stats"><span class="dot"></span><span id="statsTxt">成为第一个挂愿望灯的人吧</span></div>
+    <button class="stats" id="stats" type="button" aria-haspopup="dialog" aria-label="查看全部愿望"><span class="dot"></span><span id="statsTxt">成为第一个挂愿望灯的人吧</span><span class="go" aria-hidden="true">›</span></button>
   </div>
 </main>
 
@@ -368,7 +422,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-se
     </button>
     <div class="m-kicker">A WISH FOR 2027</div>
     <h2 class="m-title" id="mTitle">挂一盏愿望灯</h2>
-    <p class="m-sub">写下的愿望会先飘在这片夜空里，等到零点，和所有人的灯一起放飞。</p>
+    <p class="m-sub" id="mSub">写下的愿望会先飘在这片夜空里，等到零点，和所有人的灯一起放飞。</p>
     <form id="wishForm" novalidate autocomplete="off">
       <div class="ta-wrap">
         <textarea id="wText" maxlength="42" rows="3" placeholder="写下你的 2027 愿望…" aria-label="你的愿望"></textarea>
@@ -378,6 +432,19 @@ button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-se
       <button class="submit" id="wSubmit" type="submit">挂上夜空</button>
       <p class="m-err" id="wErr" role="alert"></p>
     </form>
+  </div>
+</div>
+
+<div class="modal" id="wallModal" role="dialog" aria-modal="true" aria-labelledby="wallTitle" aria-hidden="true">
+  <div class="veil" data-wall-close></div>
+  <div class="sheet">
+    <button class="m-close" type="button" aria-label="关闭" data-wall-close>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+    <div class="m-kicker">THE WISH WALL</div>
+    <h2 class="m-title" id="wallTitle">今晚的愿望墙</h2>
+    <p class="m-sub" id="wallSub">每一盏灯，都是一个认真许下的愿望。</p>
+    <div class="wall-list" id="wallList" role="list"></div>
   </div>
 </div>
 
@@ -422,8 +489,8 @@ var hideBefore = 0;      /* 本地时间：早于它的旧灯已在零点释放 
 var releaseTimer = null;
 
 /* ================= 视野与星空 ================= */
-var skyCv = $('#sky'), fxCv = $('#fx');
-var skyCtx = skyCv.getContext('2d'), fx = fxCv.getContext('2d');
+var skyCv = $('#sky'), fxCv = $('#fx'), dustCv = $('#dust');
+var skyCtx = skyCv.getContext('2d'), fx = fxCv.getContext('2d'), dustCtx = dustCv.getContext('2d');
 var view = { w: 0, h: 0, dpr: 1, hor: 0, scale: 1 };
 var dprCap = 2;          /* 画布分辨率上限；低端机被自适应降级时会调到 1.25 */
 var stars = [], twinkles = [];
@@ -637,11 +704,43 @@ function layout(){
   view.scale = clamp(h / 900, 0.62, 1.3);
   skyCv.width = Math.round(w * dpr); skyCv.height = Math.round(h * dpr);
   fxCv.width = Math.round(w * dpr); fxCv.height = Math.round(h * dpr);
+  dustCv.width = Math.round(w * dpr); dustCv.height = Math.round(h * dpr);
   skyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   fx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  dustCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   F.maxParts = w < 700 ? 1500 : (h < 520 ? 1700 : 2200);
   buildStars();
   paintSky();
+}
+
+/* 暖色光尘：单独画在 #dust 上、每帧先清空 —— 不参与 #fx 的残影擦除与叠加累积，身后不留拖尾 */
+var emberSprite = (function(){
+  var c = document.createElement('canvas'); c.width = c.height = 64;
+  var x = c.getContext('2d');
+  var eg = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  eg.addColorStop(0, 'rgba(255,244,218,1)');
+  eg.addColorStop(0.16, 'rgba(255,224,170,0.92)');
+  eg.addColorStop(0.42, 'rgba(255,196,120,0.30)');
+  eg.addColorStop(1, 'rgba(255,176,96,0)');
+  x.fillStyle = eg; x.fillRect(0, 0, 64, 64);
+  return c;
+})();
+function drawEmbers(nowSec){
+  var g = dustCtx, W = view.w, H = view.h, i;
+  g.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+  g.globalCompositeOperation = 'source-over';
+  g.globalAlpha = 1;
+  g.clearRect(0, 0, W, H);
+  g.globalCompositeOperation = 'lighter';
+  for (i = 0; i < F.embers.length; i++){
+    var e2 = F.embers[i];
+    var ea = e2.a * (0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(nowSec * 0.9 + e2.ph), 2));
+    var r = 4.5 + e2.s * 4.6;
+    g.globalAlpha = clamp(ea * 1.25, 0, 1);
+    g.drawImage(emberSprite, e2.x - r, e2.y - r, r * 2, r * 2);
+  }
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = 'source-over';
 }
 
 /* ================= 烟火与动态星空 ================= */
@@ -659,7 +758,7 @@ var GOLD = PALS[5], CHAMP = PALS[0], ROSE = PALS[1], ICE = PALS[2], VIOLET = PAL
 
 var F = {
   rockets: [], parts: [], flashes: [], embers: [], shooters: [],
-  mode: 'calm', nextBoom: 0, nextShoot: 2.5, t: 0, maxParts: 2200,
+  mode: 'calm', nextBoom: 0, showUntil: 0, nextShoot: 2.5, t: 0, maxParts: 2200,
   fps: 60, frameMs: 16.7, adapted: false
 };
 
@@ -779,16 +878,20 @@ function spawnRocket(opt){
 window.__ny = {
   fire: function(){ spawnRocket({}); },
   burst: function(type, x, y, scale){ explode((x || 0.5) * view.w, (y || 0.3) * view.h, type || 'chrys', GOLD, scale || 1.1, true); },
-  state: function(){ return { phase: phase, parts: F.parts.length, rockets: F.rockets.length, mode: F.mode, fps: Math.round(F.fps), frameMs: +F.frameMs.toFixed(2), wishes: wishes.length, connected: Sync.connected, ready: Sync.ready, broker: Sync.broker, vault: Vault.connected, vaultReady: Vault.ready, vaultBroker: Vault.broker, dpr: view.dpr, maxParts: F.maxParts, adapted: F.adapted, w: view.w, h: view.h, now: now(), target: TARGET, skew: clockSkew, local: Date.now() }; }
+  state: function(){ return { phase: phase, parts: F.parts.length, rockets: F.rockets.length, mode: F.mode, showLeft: F.mode === 'show' ? +Math.max(0, F.showUntil - F.t).toFixed(1) : 0, fps: Math.round(F.fps), frameMs: +F.frameMs.toFixed(2), wishes: wishes.length, connected: Sync.connected, ready: Sync.ready, broker: Sync.broker, vault: Vault.connected, vaultReady: Vault.ready, vaultBroker: Vault.broker, dpr: view.dpr, maxParts: F.maxParts, adapted: F.adapted, w: view.w, h: view.h, now: now(), target: TARGET, skew: clockSkew, local: Date.now() }; }
 };
 
 function stepFx(dt, nowSec){
   var W = view.w, H = view.h, hor = view.hor, i, p, g = fx;
 
   /* ---- 发射节奏 ---- */
-  if (F.mode === 'show' && nowSec * 1000 >= F.nextBoom){
-    if (F.rockets.length < 6) spawnRocket({});
-    F.nextBoom = nowSec * 1000 + rand(430, 1080);
+  if (F.mode === 'show'){
+    if (nowSec >= F.showUntil){
+      F.mode = 'calm';   /* 演出结束：余下的烟花自然燃尽，之后回到安静星空 */
+    } else if (nowSec * 1000 >= F.nextBoom){
+      if (F.rockets.length < 6) spawnRocket({});
+      F.nextBoom = nowSec * 1000 + rand(430, 1080);
+    }
   }
   /* ---- 流星 ---- */
   if (nowSec >= F.nextShoot){
@@ -853,14 +956,6 @@ function stepFx(dt, nowSec){
     g.beginPath(); g.arc(tw.x, tw.y, tw.r, 0, TAU); g.fill();
   }
 
-  /* 暖色光尘 */
-  for (i = 0; i < F.embers.length; i++){
-    var e2 = F.embers[i];
-    var ea = e2.a * (0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(nowSec * 0.9 + e2.ph), 2));
-    g.fillStyle = 'rgba(255,203,140,' + (ea * 0.75).toFixed(3) + ')';
-    g.fillRect(e2.x, e2.y, e2.s, e2.s);
-  }
-
   /* 流星头 */
   for (i = 0; i < F.shooters.length; i++){
     var s2 = F.shooters[i];
@@ -919,6 +1014,8 @@ function stepFx(dt, nowSec){
     }
   }
   g.globalCompositeOperation = 'source-over';
+  /* 暖色光尘另行绘制（每帧清空、不留拖尾） */
+  drawEmbers(nowSec);
 }
 
 var lastFrame = 0, fpsAcc = 0, fpsN = 0;
@@ -1188,7 +1285,12 @@ function makeLantern(w, index, isNew){
   var move = document.createElement('div'); move.className = 'lant-move';
   var body = document.createElement('div'); body.className = 'lant-body';
   var txt = document.createElement('div'); txt.className = 'lant-txt';
-  var ws = document.createElement('span'); ws.className = 'lant-wish'; ws.textContent = w.text;
+  var ws = document.createElement('span'); ws.className = 'lant-wish';
+  /* 手机屏窄：灯上的文字只留前 18 字，全文在愿望墙里看 */
+  var shown = w.text;
+  if (view.w <= 640){ var chars = Array.from(shown); if (chars.length > 19) shown = chars.slice(0, 18).join('') + '…'; }
+  ws.textContent = shown;
+  if (shown !== w.text) ws.title = w.text;
   txt.appendChild(ws);
   if (w.name){
     var nm = document.createElement('span'); nm.className = 'lant-name'; nm.textContent = '— ' + w.name;
@@ -1211,6 +1313,7 @@ function renderLanterns(newId){
     frag.appendChild(el);
   }
   layer.replaceChildren(frag);
+  layoutLanterns();
   if (newId){
     var fresh = layer.querySelector('.lantern.is-new');
     if (fresh){
@@ -1219,6 +1322,180 @@ function renderLanterns(newId){
     }
   }
   updateStats();
+}
+/* ===== 愿望灯避障布局 =====
+   先量出这一屏上所有「不能被盖住」的东西：顶栏按钮、页脚文字、舞台上的文案与按钮（以及终场的大数字），
+   再只在剩下的夜空空档（上 / 下 / 左 / 右四条带）里按列摆灯。
+   灯与灯、灯与文字之间都留出了浮动与轻微旋转的余量；实在放不下的旧灯先藏起来 —— 全部愿望仍可在「愿望墙」里看到。 */
+var skyRelayoutTimer = 0, skySettleTimer = 0;
+function pushRect(out, r, pad){
+  if (!r || r.width < 0.5 || r.height < 0.5) return;
+  out.push({ l: r.left - pad, t: r.top - pad, r: r.right + pad, b: r.bottom + pad });
+}
+function collectRects(root, out, loose){
+  if (!root || root.nodeType !== 1) return;
+  var cs = window.getComputedStyle(root);
+  if (cs.display === 'none' || cs.visibility === 'hidden' || cs.visibility === 'collapse') return;
+  if (!loose && parseFloat(cs.opacity) < 0.05) return;   /* 舞台入场动画会让 rect 暂时透明/偏移，见 settleLanternLayout */
+  var kids = root.childNodes, i, j, k;
+  for (i = 0; i < kids.length; i++){
+    k = kids[i];
+    if (k.nodeType !== 3 || !/\S/.test(k.nodeValue)) continue;
+    try {
+      var rg = document.createRange();
+      rg.selectNodeContents(k);
+      var rs = rg.getClientRects();
+      for (j = 0; j < rs.length; j++) pushRect(out, rs[j], 0);
+    } catch (e) {}
+  }
+  var tag = root.tagName.toLowerCase();
+  var bg = cs.backgroundColor || '';
+  var hasBg = bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent';
+  if (tag === 'button' || tag === 'svg' || tag === 'i' || tag === 'input' || tag === 'textarea' || tag === 'img' || hasBg){
+    pushRect(out, root.getBoundingClientRect(), 0);
+  }
+  var el = root.firstElementChild;
+  while (el){ collectRects(el, out, loose); el = el.nextElementSibling; }
+}
+/* 入场动画（riseIn 的延迟淡入、终场数字的 finPop、新灯的 lantIn）会让 rect 暂时偏移：
+   等所有有限时长的动画跑到终点再量一次，灯的位置才和静止后的真实文案对齐。 */
+function settleLanternLayout(){
+  if (!document.getAnimations) return;
+  var pending = [];
+  document.getAnimations().forEach(function(a){
+    try {
+      var tm = a.effect ? a.effect.getComputedTiming() : null;
+      if (!tm || tm.endTime === Infinity) return;          /* 闪烁、浮动、微光等无限动画不算 */
+      if (a.playState === 'finished' || a.playState === 'idle') return;
+      pending.push(a.finished.then(function(){}, function(){}));
+    } catch (e) {}
+  });
+  if (!pending.length) return;
+  clearTimeout(skySettleTimer);
+  Promise.all(pending).then(function(){
+    skySettleTimer = setTimeout(function(){ layoutLanterns(); }, 90);
+  });
+}
+function scheduleLanternLayout(delay){
+  clearTimeout(skyRelayoutTimer);
+  skyRelayoutTimer = setTimeout(function(){ layoutLanterns(); }, delay == null ? 640 : delay);
+}
+function layoutLanterns(){
+  var els = layer.querySelectorAll('.lantern'), n = els.length, i, j;
+  if (!n) return;
+  var vw = window.innerWidth || view.w, vh = window.innerHeight || view.h;
+  var mobileW = vw <= 640;
+  var EDGE = 8, PAD = 10, V_UP = 14, V_DOWN = 10, GAP_MIN = 6, SIDE_GAP = 8;
+  var cellW = mobileW ? 108 : 190;
+  var gapX = mobileW ? 17 : 18;   /* 灯会左右轻摆 ±5px 并旋转 2°，列间距要盖住这个摆幅（手机 374 宽刚好 3 列） */
+  var tb = document.querySelector('.topbar'), ft = document.querySelector('.foot');
+  var st = document.getElementById('stage'), fin = document.getElementById('finale');
+  var finMode = document.body.classList.contains('is-finale');
+  var tmp = [], topMin = EDGE, botMax = vh - EDGE;
+
+  /* 顶栏：按里面真实可见的按钮/品牌量（不用整条 topbar 的透明内边距） */
+  if (tb){
+    collectRects(tb, tmp);
+    for (i = 0; i < tmp.length; i++) if (tmp[i].b + SIDE_GAP > topMin) topMin = tmp[i].b + SIDE_GAP;
+  }
+  /* 页脚：只在它可见时避让（终场时页脚淡出） */
+  tmp = [];
+  if (ft){
+    collectRects(ft, tmp);
+    if (tmp.length){
+      var ftop = vh;
+      for (i = 0; i < tmp.length; i++) if (tmp[i].t < ftop) ftop = tmp[i].t;
+      botMax = Math.min(botMax, ftop - SIDE_GAP);
+    }
+  }
+  /* 舞台内容：终场时看 #finale 的大数字，其余时候看舞台上的文字与按钮 */
+  tmp = [];
+  if (finMode){ if (fin) collectRects(fin, tmp, true); }
+  else if (st) collectRects(st, tmp, true);
+
+  var bands = [];
+  if (tmp.length){
+    var cl = vw, ct = vh, cr = 0, cb = 0;
+    for (i = 0; i < tmp.length; i++){
+      var q = tmp[i];
+      if (q.l < cl) cl = q.l; if (q.t < ct) ct = q.t;
+      if (q.r > cr) cr = q.r; if (q.b > cb) cb = q.b;
+    }
+    /* 左右两带占整高；一旦左右能摆灯，上下两带就只摆在这块文案的正上方 / 正下方（宽度 = 文案宽），
+       四块区域互不相交，角落不会打架。手机放不下左右两列时，上下两带仍用整屏宽。 */
+    var sideL = (cl - PAD) - EDGE >= cellW, sideR = (vw - EDGE) - (cr + PAD) >= cellW;
+    bands.push([EDGE, topMin, cl - PAD, botMax]);                   /* 左带 */
+    bands.push([cr + PAD, topMin, vw - EDGE, botMax]);              /* 右带 */
+    if (sideL || sideR){
+      bands.push([cl, topMin, cr, ct - PAD]);                       /* 上带（文案正上方） */
+      bands.push([cl, cb + PAD, cr, botMax]);                       /* 下带（文案正下方） */
+    } else {
+      bands.push([EDGE, topMin, vw - EDGE, ct - PAD]);              /* 上带（整屏宽） */
+      bands.push([EDGE, cb + PAD, vw - EDGE, botMax]);              /* 下带（整屏宽） */
+    }
+  } else {
+    bands.push([EDGE, topMin, vw - EDGE, botMax]);                  /* 整屏空档 */
+  }
+
+  var cols = [];
+  for (i = 0; i < bands.length; i++){
+    var bd = bands[i], bw = bd[2] - bd[0], bh = bd[3] - bd[1];
+    if (bw < cellW || bh < 60) continue;
+    var k = Math.floor((bw + gapX) / (cellW + gapX));
+    if (k < 1) continue;
+    if (k > 8) k = 8;
+    var totalW = k * cellW + (k - 1) * gapX;
+    var x0 = bd[0] + (bw - totalW) / 2 + cellW / 2;
+    for (j = 0; j < k; j++) cols.push({ grp: i, cx: x0 + j * (cellW + gapX), top: bd[1], h: bh, free: bh, items: [] });
+  }
+
+  /* 先全部放出来量尺寸，再从最新的一盏往回摆 */
+  for (i = 0; i < n; i++){
+    var e0 = els[i];
+    if (e0.classList.contains('old')) continue;
+    e0.style.display = '';
+    e0.style.visibility = 'hidden';
+  }
+  for (i = n - 1; i >= 0; i--){
+    var el = els[i];
+    if (el.classList.contains('old')) continue;          /* 正在飞走的灯保持不动 */
+    var move = el.querySelector('.lant-move');
+    var w = move ? move.offsetWidth : 0, h = move ? move.offsetHeight : 0;
+    if (!(w > 0 && h > 0)){ el.style.display = 'none'; el.style.visibility = ''; continue; }
+    var need = h + V_UP + V_DOWN;
+    var best = -1, bestRoom = -1;                                  /* 所有空档里挑剩余空间最大的一列，四块区域雨露均沾 */
+    for (j = 0; j < cols.length; j++){
+      var col = cols[j];
+      var extra = col.items.length ? GAP_MIN : 0;
+      if (col.free >= need + extra){
+        var room = col.free - need - extra;
+        if (room > bestRoom){ bestRoom = room; best = j; }
+      }
+    }
+    if (best < 0){ el.style.display = 'none'; el.style.visibility = ''; continue; }
+    var pick = cols[best];
+    pick.free -= need + (pick.items.length ? GAP_MIN : 0);
+    pick.items.push({ el: el, h: h });
+  }
+
+  /* 列内均匀铺开（gap 已经包含 V_UP/V_DOWN 的浮动余量） */
+  for (j = 0; j < cols.length; j++){
+    var cj = cols[j], items = cj.items, m = items.length;
+    if (!m) continue;
+    var total = 0;
+    for (i = 0; i < m; i++) total += items[i].h + V_UP + V_DOWN;
+    var gap = (cj.h - total) / (m + 1);
+    if (gap < 0) gap = 0;
+    var y = cj.top + gap;
+    for (i = 0; i < m; i++){
+      var it = items[i];
+      it.el.style.left = cj.cx + 'px';
+      it.el.style.bottom = (vh - (y + V_UP + it.h)) + 'px';
+      it.el.style.visibility = '';
+      y += V_UP + it.h + V_DOWN + gap;
+    }
+  }
+  settleLanternLayout();
 }
 function releaseAll(){
   var els = layer.querySelectorAll('.lantern'), i, el;
@@ -1531,7 +1808,7 @@ function submitWish(text, name){
 
 /* ================= 界面文案与状态 ================= */
 var elEyebrow = $('#eyebrowTxt'), elCountCap = $('#countCap'), elNote = $('#note'), elHeadline = $('#headline');
-var elStats = $('#stats'), elStatsTxt = $('#statsTxt'), elWishBtnTxt = $('#wishBtnTxt');
+var elStats = $('#stats'), elStatsTxt = $('#statsTxt'), elWishBtnTxt = $('#wishBtnTxt'), elMSub = $('#mSub');
 var NOTE_PRE = '把 2026 没说完的话，交给今晚的星空。';
 var NOTE_CEL = '愿你所愿，皆如星火；愿你所行，皆有回响。';
 var lastCounts = { d: -1, h: -1, m: -1, s: -1 };
@@ -1545,8 +1822,12 @@ function updateStats(){
   } else {
     txt = total > 0 ? (total + ' 盏灯已挂起 · 共享星空暂时离线，稍后自动重连') : '共享星空暂时离线，愿望会先挂在本机';
   }
-  if (elStatsTxt.textContent !== txt) elStatsTxt.textContent = txt;
+  if (elStatsTxt.textContent !== txt){
+    elStatsTxt.textContent = txt;
+    if (layer && layer.firstElementChild) scheduleLanternLayout(0);   /* 文案变长/换行会改变它占的位置，重新避让 */
+  }
   elStats.classList.toggle('off', off);
+  if (wallOpen) renderWall();
 }
 
 function setCountdown(ms, mode){
@@ -1575,11 +1856,13 @@ function setCopy(p){
     elCountCap.textContent = '2027 已经开始了';
     elNote.textContent = NOTE_CEL;
     elWishBtnTxt.textContent = '再挂一盏愿望灯';
+    if (elMSub) elMSub.textContent = '写下新一年的心愿吧，它会亮在这片夜空里，和所有人的灯在一起。';
   } else {
     elEyebrow.textContent = '二〇二六 · 岁末';
     elCountCap.textContent = '距离 2027 还有';
     elNote.textContent = NOTE_PRE;
     elWishBtnTxt.textContent = '挂一盏愿望灯';
+    if (elMSub) elMSub.textContent = '写下的愿望会先飘在这片夜空里，等到零点，和所有人的灯一起放飞。';
   }
 }
 
@@ -1587,6 +1870,8 @@ function setCopy(p){
 function startShow(big){
   F.mode = 'show';
   F.nextBoom = F.t * 1000 + (big ? 1500 : 500);
+  /* 演出有终点：零点的大秀约 78 秒；零点之后才来的人看一小段 12 秒的烟花致意 */
+  F.showUntil = F.t + (big ? 78 : 12);
   if (!big) return;
   var W = view.w, H = view.h;
   /* 0 秒：中央大金菊 + 两侧齐发 */
@@ -1608,11 +1893,13 @@ function startShow(big){
 function enterCelebrate(prev, cold){
   if (celebrated) return;
   celebrated = true;
-  var n = releaseAll();
   setCopy('celebrate');
   if (cold){
+    /* 零点之后才打开页面：所有愿望灯照常亮在夜空里，只看一小段烟花，不放飞、不清场 */
+    elWishBtnTxt.textContent = '挂一盏愿望灯';
     startShow(false);
   } else {
+    var n = releaseAll();
     startShow(true);
     Sound.celebrate();
     if (n > 0) showToast(n + ' 盏愿望灯，飞向 2027');
@@ -1634,6 +1921,7 @@ function applyPhase(next, cold){
   } else if (next === 'pre'){
     setCopy('pre');
   }
+  scheduleLanternLayout();   /* 阶段切换会换一批文案（终场大数字 / 新年祝福），等过渡稳定后重新摆灯 */
 }
 
 function updateClock(){
@@ -1698,9 +1986,100 @@ function showToast(msg){
   toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 3200);
 }
 
+/* ---------- 愿望墙总览 ---------- */
+var wallModal = $('#wallModal'), wallList = $('#wallList'), wallSub = $('#wallSub');
+var wallOpen = false, wallLastFocus = null;
+
+function fmtWishTime(ms){
+  var d = new Date(ms);
+  return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+function renderWall(){
+  var total = wishes.length;
+  wallSub.textContent = total > 0 ? ('共 ' + total + ' 盏愿望灯 · 每一盏，都是一个认真许下的愿望。') : '夜空还很安静，第一盏灯在等一个人。';
+  if (!total){
+    var em = document.createElement('div');
+    em.className = 'wall-empty';
+    em.textContent = '还没有人挂上愿望灯。\n写下第一句吧，让今晚的星空记住它。';
+    wallList.replaceChildren(em);
+    return;
+  }
+  var list = wishes.slice().sort(function(a, b){ return (b.ts - a.ts) || (a.id < b.id ? 1 : -1); });
+  var frag = document.createDocumentFragment();
+  list.forEach(function(w, i){
+    var item = document.createElement('div'); item.className = 'wall-item'; item.setAttribute('role', 'listitem');
+    var idx = document.createElement('span'); idx.className = 'wall-idx'; idx.textContent = pad2(total - i);
+    var body = document.createElement('div'); body.className = 'wall-body';
+    var tx = document.createElement('p'); tx.className = 'wall-text'; tx.textContent = w.text;
+    var meta = document.createElement('div'); meta.className = 'wall-meta';
+    if (w.name){ var nm = document.createElement('span'); nm.textContent = '— ' + w.name; meta.appendChild(nm); }
+    if (w.mine){ var mine = document.createElement('span'); mine.className = 'wall-mine'; mine.textContent = '我挂的'; meta.appendChild(mine); }
+    var tm = document.createElement('span'); tm.className = 'wall-time'; tm.textContent = fmtWishTime(w.ts); meta.appendChild(tm);
+    body.appendChild(tx); body.appendChild(meta);
+    item.appendChild(idx); item.appendChild(body);
+    frag.appendChild(item);
+  });
+  wallList.replaceChildren(frag);
+}
+function openWall(){
+  if (wallOpen || modalOpen) return;
+  wallOpen = true; wallLastFocus = document.activeElement;
+  renderWall();
+  wallModal.classList.add('open'); wallModal.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('modal-on');
+  setTimeout(function(){ var c = wallModal.querySelector('.m-close'); if (c){ try { c.focus({ preventScroll: true }); } catch (e) { c.focus(); } } }, 260);
+}
+function closeWall(){
+  if (!wallOpen) return;
+  wallOpen = false;
+  wallModal.classList.remove('open'); wallModal.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('modal-on');
+  if (wallLastFocus && wallLastFocus.focus){ try { wallLastFocus.focus({ preventScroll: true }); } catch (e) {} }
+}
+
+/* ---------- 分享给朋友 ---------- */
+var shareBtn = $('#shareBtn');
+function shareUrl(){
+  return location.origin + location.pathname + (ROOM && ROOM !== 'main' ? ('?room=' + encodeURIComponent(ROOM)) : '');
+}
+function legacyCopy(str){
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = str; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, str.length);
+    var ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return !!ok;
+  } catch (e) { return false; }
+}
+function copyText(str){
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(str).then(function(){ return true; }, function(){ return legacyCopy(str); });
+  }
+  return Promise.resolve(legacyCopy(str));
+}
+shareBtn.addEventListener('click', function(){
+  var url = shareUrl(), title = '第一秒 · 把愿望挂上夜空', text = '来「第一秒」挂一盏愿望灯，零点一起看烟火。';
+  var touch = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (touch && navigator.share){
+    try {
+      navigator.share({ title: title, text: text, url: url }).catch(function(err){
+        if (err && err.name === 'AbortError') return;
+        copyText(url).then(function(ok){ showToast(ok ? '链接已复制，发给朋友一起来许愿吧' : '复制失败，请手动复制地址栏里的链接'); });
+      });
+      return;
+    } catch (e) {}
+  }
+  copyText(url).then(function(ok){ showToast(ok ? '链接已复制，发给朋友一起来许愿吧' : '复制失败，请手动复制地址栏里的链接'); });
+});
+
 /* ================= 事件绑定 ================= */
 $('#wishBtn').addEventListener('click', function(){ openModal(); });
+elStats.addEventListener('click', function(){ openWall(); });
 modal.addEventListener('click', function(e){ if (e.target.closest('[data-close]')) closeModal(); });
+wallModal.addEventListener('click', function(e){ if (e.target.closest('[data-wall-close]')) closeWall(); });
 wText.addEventListener('input', updateCounter);
 wishForm.addEventListener('submit', function(e){
   e.preventDefault();
@@ -1721,7 +2100,7 @@ wishForm.addEventListener('submit', function(e){
 wText.addEventListener('keydown', function(e){
   if ((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); wishForm.requestSubmit ? wishForm.requestSubmit() : wishForm.dispatchEvent(new Event('submit', { cancelable: true })); }
 });
-document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && modalOpen) closeModal(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape'){ if (modalOpen) closeModal(); else if (wallOpen) closeWall(); } });
 
 var soundBtn = $('#soundBtn'), soundTxt = $('#soundTxt');
 soundBtn.addEventListener('click', function(){
