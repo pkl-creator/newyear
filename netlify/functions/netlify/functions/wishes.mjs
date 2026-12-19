@@ -7,13 +7,14 @@ import { getStore } from '@netlify/blobs';
 const STORE = 'first-second-2027';
 const PREFIX = 'wish/';
 const MAX_LIST = 500;
-// 清理用的管理口令：DELETE /api/wishes?id=xxx 需要带 x-admin-key 头。只用于删除测试数据，想换随时改这里。
-const ADMIN_KEY = 'fs27-7244794123837cfa19cffde975771922';
+// 管理口令只从 Netlify 环境变量读取（站点配置 → Environment variables → ADMIN_KEY），不写进仓库。
+// 未配置时管理删除接口自动关闭。仅用于删除测试数据。
+const ADMIN_KEY = (typeof process !== 'undefined' && process.env && process.env.ADMIN_KEY) || '';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, x-admin-key',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
   'Access-Control-Max-Age': '86400',
   'Cache-Control': 'no-store'
 };
@@ -23,6 +24,13 @@ function json(obj, status) {
     status: status || 200,
     headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8' }, CORS)
   });
+}
+
+function sameKey(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  var r = 0;
+  for (var i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return r === 0;
 }
 
 function clean(o) {
@@ -73,7 +81,8 @@ export default async function handler(req) {
 
     if (req.method === 'DELETE') {
       const key = req.headers.get('x-admin-key') || '';
-      if (!ADMIN_KEY || key !== ADMIN_KEY) return json({ ok: false, error: 'forbidden' }, 403);
+      if (!ADMIN_KEY) return json({ ok: false, error: 'not enabled' }, 403);
+      if (!sameKey(key, ADMIN_KEY)) return json({ ok: false, error: 'forbidden' }, 403);
       const url = new URL(req.url);
       const id = url.searchParams.get('id');
       try {
