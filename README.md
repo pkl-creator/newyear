@@ -44,3 +44,17 @@ python -m http.server 8766 --bind 127.0.0.1
 - `package.json` —— 函数依赖 `@netlify/blobs`。
 - 管理删除接口（可选）：`DELETE /api/wishes?id=…` 或 `?all=1`，需请求头 `x-admin-key` 与 Netlify 环境变量 `ADMIN_KEY` 一致；未配置环境变量时该接口关闭。口令不写进代码。
 - 注意：仓库是公开的，请勿把任何密钥写进文件。
+
+## 管理删除愿望
+
+默认关闭。启用方式：Netlify 项目 → Manage → Keys and secrets → Add a key，Name 填 `ADMIN_KEY`，Value 填你保管的口令，作用域勾选 Functions（默认已含），保存后 **重新部署一次** 生效。
+
+```powershell
+# 删除单条愿望（id 可打开 /api/wishes 查看）
+curl.exe -X DELETE "https://newyear-ies8.netlify.app/api/wishes?id=愿望id" -H "x-admin-key: 你的口令"
+
+# 清空全部愿望
+curl.exe -X DELETE "https://newyear-ies8.netlify.app/api/wishes?all=1" -H "x-admin-key: 你的口令"
+```
+
+口令错误或未配置时返回 403；`GET /api/wishes` 返回当前全部愿望。
